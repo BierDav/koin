@@ -1,0 +1,26 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXKoinComposeViewModelName)</AssemblyName>
+    <PackageId>$(DotKtXKoinComposeViewModelName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXKoinVersion)+koin-$(KoinVersion)</Version>
+    <Authors>Arnaud Giuliani and Koin contributors</Authors>
+    <Description>CLR port of Koin $(KoinVersion) koin-compose-viewmodel for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>$(KoinKotcOptions)</DotKtKotcOptions>
+    <_KoinSrc>$(KoinProjects)compose/koin-compose-viewmodel/src/</_KoinSrc>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- commonMain only upstream: no CLR actuals needed. -->
+    <KotlinCompile Include="$(_KoinSrc)commonMain/kotlin/**/*.kt" />
+    <DotKtCommon Include="$(_KoinSrc)commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Compose/Compose.ktproj" />
+    <ProjectReference Include="../CoreViewModel/CoreViewModel.ktproj" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="$(DotKtXComposeRuntimeVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Lifecycle.ViewModel.Compose" Version="$(DotKtXLifecycleVersion)" />
+    <None Include="../../../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

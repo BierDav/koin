@@ -57,12 +57,27 @@ jobs:
         continue-on-error: true
         run: dotnet run --project tests/koin-compose-smoke/koin-compose-smoke.ktproj -c Release
 
+      - name: Build koin-core-viewmodel and koin-compose-viewmodel (needs the lifecycle port)
+        id: viewmodel
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          props=$(scripts/fetch-lifecycle.sh) || { echo "::warning::lifecycle packages not published in BierDav/dotktx.compose ci-clr-compose-ui yet; skipping viewmodel modules"; exit 1; }
+          echo "props=$props" >> "$GITHUB_OUTPUT"
+          dotnet build src/ComposeViewModel/ComposeViewModel.ktproj -c Release $props
+
       - name: Pack
         run: |
+          suffix=-p:VersionSuffix=bierdav.${{ github.run_number }}
           for p in src/Core/Core.ktproj src/Compose/Compose.ktproj; do
-            test -f "$p" || continue
-            dotnet pack "$p" -c Release -p:VersionSuffix=bierdav.${{ github.run_number }} || echo "::warning::pack failed for $p"
+            dotnet pack "$p" -c Release $suffix || echo "::warning::pack failed for $p"
           done
+          if [ '${{ steps.viewmodel.outcome }}' = success ]; then
+            for p in src/CoreViewModel/CoreViewModel.ktproj src/ComposeViewModel/ComposeViewModel.ktproj; do
+              dotnet pack "$p" -c Release ${{ steps.viewmodel.outputs.props }} $suffix || echo "::warning::pack failed for $p"
+            done
+          fi
           ls -la artifacts/packages
 
       - uses: actions/upload-artifact@v4

@@ -65,11 +65,14 @@ fun main() {
 
     // Concurrent resolution of the single from several CLR threads.
     val results = arrayOfNulls<Any>(8)
-    val threads = (0 until 8).map { i ->
-        System.Threading.Thread({ results[i] = koin.get<Repo>() })
+    // A zero-arg lambda is ambiguous between ThreadStart and ParameterizedThreadStart; the typed
+    // one-arg lambda picks ParameterizedThreadStart.
+    val threads = ArrayList<System.Threading.Thread>()
+    for (i in 0 until 8) {
+        threads.add(System.Threading.Thread({ _: Any? -> results[i] = koin.get<Repo>() }))
     }
-    threads.forEach { it.Start() }
-    threads.forEach { it.Join() }
+    for (t in threads) t.Start(null)
+    for (t in threads) t.Join()
     check("threads share the single", results.all { it === repoA })
 
     stopKoin()

@@ -1,0 +1,82 @@
+name: clr
+
+on:
+  push:
+    branches: [clr/dotkt]
+    paths: ['clr/**', 'projects/core/koin-core/src/commonMain/**', 'projects/compose/**/src/commonMain/**', '.github/workflows/clr.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clr-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: clr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-clr-${{ hashFiles('clr/**/*.ktproj', 'clr/*.props', 'clr/global.json') }}
+          restore-keys: nuget-clr-
+
+      - name: Build koin-core
+        run: dotnet build src/Core/Core.ktproj -c Release
+
+      - name: Core smoke test
+        run: dotnet run --project tests/koin-smoke/koin-smoke.ktproj -c Release
+
+      - name: Build koin-compose
+        id: compose
+        continue-on-error: true
+        run: |
+          test -f src/Compose/Compose.ktproj || { echo "not yet"; exit 1; }
+          dotnet build src/Compose/Compose.ktproj -c Release
+
+      - name: Compose smoke test
+        if: steps.compose.outcome == 'success'
+        continue-on-error: true
+        run: dotnet run --project tests/koin-compose-smoke/koin-compose-smoke.ktproj -c Release
+
+      - name: Pack
+        run: |
+          for p in src/Core/Core.ktproj src/Compose/Compose.ktproj; do
+            test -f "$p" || continue
+            dotnet pack "$p" -c Release -p:VersionSuffix=bierdav.${{ github.run_number }} || echo "::warning::pack failed for $p"
+          done
+          ls -la artifacts/packages
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: clr/artifacts/packages/*.nupkg
+
+      - name: Publish to rolling release ci-clr-dotkt
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=ci-clr-dotkt
+          gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$tag" -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
+              --title "CLR (DotKt) packages, branch clr/dotkt" --notes "Rolling prerelease of DotKtX.Koin.* NuGet packages built by .github/workflows/clr.yml."
+          gh release upload "$tag" -R "$GITHUB_REPOSITORY" --clobber artifacts/packages/*.nupkg

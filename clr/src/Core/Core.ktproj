@@ -1,0 +1,22 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXKoinCoreName)</AssemblyName>
+    <PackageId>$(DotKtXKoinCoreName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXKoinVersion)+koin-$(KoinVersion)</Version>
+    <Authors>Arnaud Giuliani and Koin contributors</Authors>
+    <Description>CLR port of Koin $(KoinVersion) koin-core for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>$(KoinKotcOptions)</DotKtKotcOptions>
+    <_KoinSrc>$(KoinProjects)core/koin-core/src/</_KoinSrc>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Upstream commonMain, unchanged; clrMain/ (default glob) holds the CLR actuals. -->
+    <KotlinCompile Include="$(_KoinSrc)commonMain/kotlin/**/*.kt" />
+    <DotKtCommon Include="$(_KoinSrc)commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

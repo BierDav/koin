@@ -1,0 +1,31 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)artifacts/bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)artifacts/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts/packages/</PackageOutputPath>
+
+    <!-- Upstream Koin sources (unchanged) live in ../projects. -->
+    <KoinProjects>$(MSBuildThisFileDirectory)../projects/</KoinProjects>
+
+    <!-- "DotKtX." + the Koin artifact name in PascalCase (io.insert-koin:koin-core -> DotKtX.Koin.Core). -->
+    <DotKtXKoinCoreName>DotKtX.Koin.Core</DotKtXKoinCoreName>
+    <DotKtXKoinComposeName>DotKtX.Koin.Compose</DotKtXKoinComposeName>
+    <DotKtXKoinCoreViewModelName>DotKtX.Koin.Core.ViewModel</DotKtXKoinCoreViewModelName>
+    <DotKtXKoinComposeViewModelName>DotKtX.Koin.Compose.ViewModel</DotKtXKoinComposeViewModelName>
+
+    <KoinVersion>4.2.2</KoinVersion>
+    <DotKtXKoinVersion>0.1.0</DotKtXKoinVersion>
+    <DotKtXKoinVersion Condition="'$(VersionSuffix)' != ''">0.1.0-$(VersionSuffix)</DotKtXKoinVersion>
+    <DotKtXComposeRuntimeVersion Condition="'$(DotKtXComposeRuntimeVersion)' == ''">[0.1.4]</DotKtXComposeRuntimeVersion>
+    <!-- androidx.lifecycle 2.11.0 port from BierDav/dotktx.compose clr/compose-ui (release ci-clr-compose-ui);
+         CI passes the exact versions of the downloaded packages. -->
+    <DotKtXLifecycleVersion Condition="'$(DotKtXLifecycleVersion)' == ''">2.11.0-*</DotKtXLifecycleVersion>
+    <DotKtXSavedStateVersion Condition="'$(DotKtXSavedStateVersion)' == ''">*-*</DotKtXSavedStateVersion>
+    <DotKtXAtomicFUVersion>[0.9.17]</DotKtXAtomicFUVersion>
+    <DotKtXCoroutinesVersion>[0.9.16]</DotKtXCoroutinesVersion>
+    <KoinKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.ExperimentalMultiplatform -opt-in=kotlin.uuid.ExperimentalUuidApi -opt-in=kotlin.contracts.ExperimentalContracts</KoinKotcOptions>
+  </PropertyGroup>
+</Project>

@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: clr-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   DOTNET_NOLOGO: true

@@ -75,6 +75,10 @@ fun main() {
     for (t in threads) t.Join()
     check("threads share the single", results.all { it === repoA })
 
+    // DotKt limitation probe (does not fail the test): Kotlin prints "true".
+    val flag = repoA === repoB
+    println("probe: \"\" + Boolean -> " + ("" + flag) + ", template -> $flag, toString -> ${flag.toString()}")
+
     stopKoin()
     println(if (failures == 0) "KOIN SMOKE PASSED" else "KOIN SMOKE FAILED ($failures)")
     if (failures != 0) System.Environment.Exit(1)

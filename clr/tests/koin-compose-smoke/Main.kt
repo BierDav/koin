@@ -55,7 +55,8 @@ fun Screen() {
     val repo = koinInject<Repo>()
     val greeter = koinInject<Greeter> { parametersOf("compose") }
     val answer = koinInject<Int>(named("answer"))
-    Text("getKoin single=" + (koin.get<Repo>() === repo))
+    // Not "..." + Boolean: DotKt renders that as "True" (see docs/clr-notes.md).
+    Text("getKoin single=" + if (koin.get<Repo>() === repo) "yes" else "no")
     Text(greeter.greet())
     Text("answer=$answer")
 }
@@ -79,7 +80,7 @@ fun main() = runBlocking {
     recomposer.cancel()
     runner.join()
 
-    val expected = listOf("text getKoin single=true", "text hello compose from repo", "text answer=42")
+    val expected = listOf("text getKoin single=yes", "text hello compose from repo", "text answer=42")
     val ok = expected.all { out.contains(it) }
     println(if (ok) "KOIN COMPOSE SMOKE PASSED" else "KOIN COMPOSE SMOKE FAILED")
     if (!ok) System.Environment.Exit(1)

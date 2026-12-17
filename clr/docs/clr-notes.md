@@ -6,3 +6,13 @@
   ambiguity between `ThreadStart` and `ParameterizedThreadStart` (kotc error G003FE484), and the failure then
   cascades into "cannot infer type parameter" errors on the surrounding code. A typed one-argument lambda
   `Thread({ _: Any? -> ... })` resolves.
+- **Boolean to string**: in string concatenation the Compose smoke test printed `getKoin single=True`, where
+  Kotlin prints `true`. DotKt seems to lower `String + Boolean` to CLR `Boolean.ToString()`. Minimal repro:
+  `val b = Any() === Any(); println("x=" + b)` (expected `x=false`). `tests/koin-smoke` prints a probe line
+  for the concatenation, template and `toString()` forms.
+- koin-compose `commonMain` compiles unchanged against `DotKtX.AndroidX.Compose.Runtime` 0.1.4 from the
+  DotKt feed. The Compose compiler plugin comes in through the package, so the project needs no plugin
+  wiring. `KoinApplication { }`, `getKoin()` and `koinInject` with parameters and qualifiers work in a composition
+  driven by `Recomposer` and `BroadcastFrameClock`.
+- On this fork, `GITHUB_TOKEN` (`permissions: contents: write`) got HTTP 403 "Resource not accessible by
+  integration" when it created the release, so `ci-clr-dotkt` was created once from the CLI. CI only uploads.

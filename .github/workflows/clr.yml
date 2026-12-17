@@ -46,15 +46,9 @@ jobs:
         run: dotnet run --project tests/koin-smoke/koin-smoke.ktproj -c Release
 
       - name: Build koin-compose
-        id: compose
-        continue-on-error: true
-        run: |
-          test -f src/Compose/Compose.ktproj || { echo "not yet"; exit 1; }
-          dotnet build src/Compose/Compose.ktproj -c Release
+        run: dotnet build src/Compose/Compose.ktproj -c Release
 
       - name: Compose smoke test
-        if: steps.compose.outcome == 'success'
-        continue-on-error: true
         run: dotnet run --project tests/koin-compose-smoke/koin-compose-smoke.ktproj -c Release
 
       - name: Build koin-core-viewmodel and koin-compose-viewmodel (needs the lifecycle port)

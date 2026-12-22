@@ -11,7 +11,7 @@
   `val b = Any() === Any(); println("x=" + b)` (expected `x=false`). `tests/koin-smoke` prints a probe line
   for the concatenation, template and `toString()` forms.
 - koin-compose `commonMain` compiles unchanged against `DotKtX.AndroidX.Compose.Runtime` 0.1.6 from the
-  DotKt feed, and in CI against the newest build of BierDav/dotktx.compose, like the view model packages. The Compose compiler plugin comes in through the package, so the project needs no plugin
+  DotKt feed, and in CI against build 88 of BierDav/dotktx.compose, like the view model packages. The Compose compiler plugin comes in through the package, so the project needs no plugin
   wiring. `KoinApplication { }`, `getKoin()` and `koinInject` with parameters and qualifiers work in a composition
   driven by `Recomposer` and `BroadcastFrameClock`.
 - On this fork, `GITHUB_TOKEN` (`permissions: contents: write`) got HTTP 403 "Resource not accessible by

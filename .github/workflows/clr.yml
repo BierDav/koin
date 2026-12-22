@@ -47,7 +47,7 @@ jobs:
       - name: Core smoke test
         run: dotnet run --project tests/koin-smoke/koin-smoke.ktproj -c Release
 
-      # Compose and androidx.lifecycle come from BierDav/dotktx.compose, release ci-clr-compose-ui.
+      # Compose and androidx.lifecycle come from BierDav/dotktx.compose, release ci-clr-compose-ui-88.
       - name: Download Compose
         env:
           GH_TOKEN: ${{ github.token }}

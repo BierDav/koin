@@ -11,7 +11,7 @@ following the pattern of `tmyt/dotktx.compose`: upstream `commonMain` sources ar
 | `src/CoreViewModel` | `projects/core/koin-core-viewmodel` | `DotKtX.Koin.Core.ViewModel` |
 | `src/ComposeViewModel` | `projects/compose/koin-compose-viewmodel` | `DotKtX.Koin.Compose.ViewModel` |
 
-The view-model modules use the androidx.lifecycle port of BierDav/dotktx.compose (release `ci-clr-compose-ui`), which
+The view-model modules use the androidx.lifecycle port of BierDav/dotktx.compose (release `ci-clr-compose-ui-88`), which
 `scripts/fetch-lifecycle.sh` downloads.
 
 ## CLR actuals (koin-core)

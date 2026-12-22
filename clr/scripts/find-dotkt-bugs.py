@@ -17,7 +17,7 @@ sam        A function value or reference passed where a fun interface is expecte
 """
 import json,sys,pathlib
 LOOPERS={'forEach','repeat','map','mapTo','mapNotNull','filter','forEachIndexed','any','all','none','firstOrNull','first','fold','flatMap','onEach','associate','associateWith','consumeEach','sumOf','collect','mapIndexed','firstNotNullOfOrNull','find'}
-TRIERS={'runCatching','use','withLock','withPermit','useInstance','useBuffer','consume','consumeEach','synchronized'}
+TRIERS={'runCatching','use','withLock','withPermit','useInstance','useBuffer','consume','synchronized'}
 PLAIN={'let','also','apply','run','with','takeIf','takeUnless','buildString','buildList','suspendCoroutine','suspendCancellableCoroutine','require','check','requireNotNull','checkNotNull','ifEmpty','orEmpty','getOrElse','lazy','trace','error'}
 hits=set()
 def span(o,cur):

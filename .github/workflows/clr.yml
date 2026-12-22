@@ -47,20 +47,23 @@ jobs:
       - name: Core smoke test
         run: dotnet run --project tests/koin-smoke/koin-smoke.ktproj -c Release
 
-      - name: Build koin-compose
-        run: dotnet build src/Compose/Compose.ktproj -c Release
-
-      - name: Compose smoke test
-        run: dotnet run --project tests/koin-compose-smoke/koin-compose-smoke.ktproj -c Release
-
-      # Against the androidx.lifecycle port of BierDav/dotktx.compose, release ci-clr-compose-ui.
-      - name: Build koin-core-viewmodel and koin-compose-viewmodel
+      # Compose and androidx.lifecycle come from BierDav/dotktx.compose, release ci-clr-compose-ui.
+      - name: Download Compose
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           props=$(scripts/fetch-lifecycle.sh)
+          echo "$props"
           echo "PROPS=$props" >> "$GITHUB_ENV"
-          dotnet build src/ComposeViewModel/ComposeViewModel.ktproj -c Release $props
+
+      - name: Build koin-compose
+        run: dotnet build src/Compose/Compose.ktproj -c Release $PROPS
+
+      - name: Compose smoke test
+        run: dotnet run --project tests/koin-compose-smoke/koin-compose-smoke.ktproj -c Release $PROPS
+
+      - name: Build koin-core-viewmodel and koin-compose-viewmodel
+        run: dotnet build src/ComposeViewModel/ComposeViewModel.ktproj -c Release $PROPS
 
       - name: View model smoke test
         run: dotnet run --project tests/koin-viewmodel-smoke/koin-viewmodel-smoke.ktproj -c Release $PROPS
@@ -76,8 +79,8 @@ jobs:
       - name: Pack
         run: |
           suffix=-p:VersionSuffix=bierdav.${{ github.run_number }}
-          for p in Core Compose; do dotnet pack "src/$p/$p.ktproj" -c Release $suffix; done
-          for p in CoreViewModel ComposeViewModel; do dotnet pack "src/$p/$p.ktproj" -c Release $PROPS $suffix; done
+          dotnet pack src/Core/Core.ktproj -c Release $suffix
+          for p in Compose CoreViewModel ComposeViewModel; do dotnet pack "src/$p/$p.ktproj" -c Release $PROPS $suffix; done
           ls -la artifacts/packages
 
       - uses: actions/upload-artifact@v4

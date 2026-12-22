@@ -16,3 +16,8 @@
   driven by `Recomposer` and `BroadcastFrameClock`.
 - On this fork, `GITHUB_TOKEN` (`permissions: contents: write`) got HTTP 403 "Resource not accessible by
   integration" when it created the release, so `ci-clr-dotkt` was created once from the CLI. CI only uploads.
+- **A composable's enum parameter with a default value, or a nullable one, is compared wrongly** (DotKt 0.9.41): the Compose
+  compiler reads `ordinal` without a cast from the nullable parameter, and DotKt compares whether there is a value instead
+  of the value. A change of only that parameter does not recompose. `KoinApplication` and `KoinMultiplatformApplication`
+  had such a `logLevel`; they have an overload without it instead of the default. `scripts/check-il.py` (ILVerify) finds
+  these places, and CI fails on any finding.

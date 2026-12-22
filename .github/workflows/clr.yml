@@ -65,6 +65,9 @@ jobs:
       - name: View model smoke test
         run: dotnet run --project tests/koin-viewmodel-smoke/koin-viewmodel-smoke.ktproj -c Release $PROPS
 
+      - name: Verify the compiled code
+        run: python3 scripts/check-il.py artifacts/bin/koin-viewmodel-smoke/Release/net10.0/DotKtX.Koin*.dll
+
       - name: Check for code DotKt miscompiles
         run: python3 scripts/find-dotkt-bugs.py artifacts/obj
 

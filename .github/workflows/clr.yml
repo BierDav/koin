@@ -18,6 +18,8 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   # Read by MSBuild; scripts/find-dotkt-bugs.py needs JSON.
   DotKtBirFormat: json
+  # koin-compose and the view model packages need a Compose build made with the same DotKt SDK. 'false' leaves them out.
+  WITH_COMPOSE: 'true'
 
 jobs:
   build:
@@ -49,6 +51,7 @@ jobs:
 
       # Compose and androidx.lifecycle come from BierDav/dotktx.compose, release ci-clr-compose-ui-88.
       - name: Download Compose
+        if: env.WITH_COMPOSE == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -57,21 +60,27 @@ jobs:
           echo "PROPS=$props" >> "$GITHUB_ENV"
 
       - name: Build koin-compose
+        if: env.WITH_COMPOSE == 'true'
         run: dotnet build src/Compose/Compose.ktproj -c Release $PROPS
 
       - name: Compose smoke test
+        if: env.WITH_COMPOSE == 'true'
         run: dotnet run --project tests/koin-compose-smoke/koin-compose-smoke.ktproj -c Release $PROPS
 
       - name: Build koin-core-viewmodel and koin-compose-viewmodel
+        if: env.WITH_COMPOSE == 'true'
         run: dotnet build src/ComposeViewModel/ComposeViewModel.ktproj -c Release $PROPS
 
       - name: View model smoke test
+        if: env.WITH_COMPOSE == 'true'
         run: dotnet run --project tests/koin-viewmodel-smoke/koin-viewmodel-smoke.ktproj -c Release $PROPS
 
+      # The smoke test whose folder has every package that was built
+      - run: echo "SMOKE=$([ "$WITH_COMPOSE" = true ] && echo koin-viewmodel-smoke || echo koin-smoke)" >> "$GITHUB_ENV"
       - name: Verify the compiled code
-        run: python3 scripts/check-il.py artifacts/bin/koin-viewmodel-smoke/Release/net10.0/DotKtX.Koin*.dll
+        run: python3 scripts/check-il.py artifacts/bin/$SMOKE/Release/net10.0/DotKtX.Koin*.dll
       - name: Load every type and run every static initializer
-        run: timeout 180 dotnet run --file scripts/load-types.cs -- artifacts/bin/koin-viewmodel-smoke/Release/net10.0/DotKtX.Koin*.dll
+        run: timeout 180 dotnet run --file scripts/load-types.cs -- artifacts/bin/$SMOKE/Release/net10.0/DotKtX.Koin*.dll
 
       - name: Check for code DotKt miscompiles
         run: python3 scripts/find-dotkt-bugs.py artifacts/obj
@@ -80,7 +89,7 @@ jobs:
         run: |
           suffix=-p:VersionSuffix=bierdav.${{ github.run_number }}
           dotnet pack src/Core/Core.ktproj -c Release $suffix
-          for p in Compose CoreViewModel ComposeViewModel; do dotnet pack "src/$p/$p.ktproj" -c Release $PROPS $suffix; done
+          [ "$WITH_COMPOSE" = false ] || for p in Compose CoreViewModel ComposeViewModel; do dotnet pack "src/$p/$p.ktproj" -c Release $PROPS $suffix; done
           ls -la artifacts/packages
 
       - uses: actions/upload-artifact@v4
@@ -131,4 +140,5 @@ jobs:
           dotnet-version: |
             10.0.x
             11.0.x
-      - run: clr/scripts/aot-smoke.sh smoke/${{ matrix.test }}/Release/net10.0 ${{ matrix.main }} aot-tools/samples/kotlin-hello/AotRoots/AotRoots.csproj
+      - if: env.WITH_COMPOSE == 'true' || matrix.test == 'koin-smoke'
+        run: clr/scripts/aot-smoke.sh smoke/${{ matrix.test }}/Release/net10.0 ${{ matrix.main }} aot-tools/samples/kotlin-hello/AotRoots/AotRoots.csproj

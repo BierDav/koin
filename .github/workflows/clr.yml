@@ -19,7 +19,7 @@ env:
   # Read by MSBuild; scripts/find-dotkt-bugs.py needs JSON.
   DotKtBirFormat: json
   # koin-compose and the view model packages need a Compose build made with the same DotKt SDK. 'false' leaves them out.
-  WITH_COMPOSE: 'true'
+  WITH_COMPOSE: 'false'
 
 jobs:
   build:
@@ -43,6 +43,10 @@ jobs:
           key: nuget-clr-${{ hashFiles('clr/**/*.ktproj', 'clr/*.props', 'clr/global.json') }}
           restore-keys: nuget-clr-
 
+      - name: Download the patched DotKt SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/fetch-dotkt.sh
       - name: Build koin-core
         run: dotnet build src/Core/Core.ktproj -c Release
 

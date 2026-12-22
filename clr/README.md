@@ -1,6 +1,6 @@
 # Koin on the CLR (DotKt)
 
-CLR port of Koin **4.2.2** built with [DotKt](https://github.com/tmyt/dotkt) (`DotKt.Sdk.Mpp` 0.9.41),
+CLR port of Koin **4.2.2** built with [DotKt](https://github.com/tmyt/dotkt) (`DotKt.Sdk.Mpp` 0.9.42-bierdav.5),
 following the pattern of `tmyt/dotktx.compose`: upstream `commonMain` sources are compiled **unchanged**
 (straight from `../projects`), and `clrMain/` adds the CLR `actual`s.
 

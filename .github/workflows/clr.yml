@@ -19,7 +19,7 @@ env:
   # Read by MSBuild; scripts/find-dotkt-bugs.py needs JSON.
   DotKtBirFormat: json
   # koin-compose and the view model packages need a Compose build made with the same DotKt SDK. 'false' leaves them out.
-  WITH_COMPOSE: 'true'
+  WITH_COMPOSE: 'false'
 
 jobs:
   build:

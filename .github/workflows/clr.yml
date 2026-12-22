@@ -19,7 +19,7 @@ env:
   # Read by MSBuild; scripts/find-dotkt-bugs.py needs JSON.
   DotKtBirFormat: json
   # koin-compose and the view model packages need a Compose build made with the same DotKt SDK. 'false' leaves them out.
-  WITH_COMPOSE: 'false'
+  WITH_COMPOSE: 'true'
 
 jobs:
   build:
@@ -53,7 +53,7 @@ jobs:
       - name: Core smoke test
         run: dotnet run --project tests/koin-smoke/koin-smoke.ktproj -c Release
 
-      # Compose and androidx.lifecycle come from BierDav/dotktx.compose, release ci-clr-compose-ui-91.
+      # Compose and androidx.lifecycle come from BierDav/dotktx.compose, release ci-clr-compose-ui-94.
       - name: Download Compose
         if: env.WITH_COMPOSE == 'true'
         env:

@@ -20,7 +20,7 @@
     <DotKtXKoinVersion>0.1.0</DotKtXKoinVersion>
     <DotKtXKoinVersion Condition="'$(VersionSuffix)' != ''">0.1.0-$(VersionSuffix)</DotKtXKoinVersion>
     <DotKtXComposeRuntimeVersion Condition="'$(DotKtXComposeRuntimeVersion)' == ''">0.1.7-bierdav.6</DotKtXComposeRuntimeVersion>
-    <!-- androidx.lifecycle 2.11.0 port from BierDav/dotktx.compose clr/compose-ui (release ci-clr-compose-ui-91);
+    <!-- androidx.lifecycle 2.11.0 port from BierDav/dotktx.compose clr/compose-ui (release ci-clr-compose-ui-94);
          CI passes the exact versions of the downloaded packages. -->
     <DotKtXLifecycleVersion Condition="'$(DotKtXLifecycleVersion)' == ''">2.11.0-*</DotKtXLifecycleVersion>
     <DotKtXSavedStateVersion Condition="'$(DotKtXSavedStateVersion)' == ''">*-*</DotKtXSavedStateVersion>

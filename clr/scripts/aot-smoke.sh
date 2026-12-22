@@ -9,8 +9,9 @@ cd "$(dirname "$0")/.."
 out=$PWD/artifacts/aot/$main
 mkdir -p "$out"
 dotnet run --project "$tool" -- "$dir" "$out/roots.rd.xml" "$@" | tail -3
+python3 tests/aot/collection-roots.py "$out/collections.rd.xml"
 dotnet publish tests/aot/aot-host.csproj -c Release -r linux-x64 -o "$out" -p:KotlinDir="$dir" -p:KotlinMain="$main" \
-  -p:KotlinRoots="$out/roots.rd.xml" -p:KotlinRootAssemblies="${keep//,/%2C}" >"$out/publish.log" 2>&1 \
+  -p:KotlinRoots="$out/roots.rd.xml%3B$out/collections.rd.xml" -p:KotlinRootAssemblies="${keep//,/%2C}" >"$out/publish.log" 2>&1 \
   || { grep -E 'error|Exception' "$out/publish.log" | sort -u | head -40; exit 1; }
 grep -oE 'warning IL[0-9]+' "$out/publish.log" | sort | uniq -c || true
 grep -E 'will always throw' "$out/publish.log" | sort -u | head -20 || true

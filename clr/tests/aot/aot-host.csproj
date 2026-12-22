@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Runs a Kotlin smoke test as a NativeAOT executable: scripts/aot-smoke.sh passes the test's output directory
-       (KotlinDir), its main class (KotlinMain), the generic helpers to compile (KotlinRoots) and the assemblies
+       (KotlinDir), its main class (KotlinMain), the rd.xml files with what is only
+       reached by reflection (KotlinRoots) and the assemblies
        whose metadata must stay (KotlinRootAssemblies, separated by commas). -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>

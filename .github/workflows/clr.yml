@@ -16,6 +16,8 @@ concurrency:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # Read by MSBuild; scripts/find-dotkt-bugs.py needs JSON.
+  DotKtBirFormat: json
 
 jobs:
   build:
@@ -50,6 +52,9 @@ jobs:
 
       - name: Compose smoke test
         run: dotnet run --project tests/koin-compose-smoke/koin-compose-smoke.ktproj -c Release
+
+      - name: Check for code DotKt miscompiles
+        run: python3 scripts/find-dotkt-bugs.py artifacts/obj
 
       - name: Build koin-core-viewmodel and koin-compose-viewmodel (needs the lifecycle port)
         id: viewmodel

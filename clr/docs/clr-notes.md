@@ -1,6 +1,6 @@
 # DotKt notes (koin workstream)
 
-- koin-core 4.2.2 `commonMain` (≈6k lines) compiles unchanged with DotKt 0.9.37 on the first try once the
+- koin-core 4.2.2 `commonMain` (≈6k lines) compiles unchanged with DotKt 0.9.41 on the first try once the
   CLR actuals exist (Monitor-based `Lockable`, `System.Threading.ThreadLocal`, lock-guarded maps).
 - `System.Threading.Thread({ ... })`: a zero-argument Kotlin lambda is reported as an overload resolution
   ambiguity between `ThreadStart` and `ParameterizedThreadStart` (kotc error G003FE484), and the failure then
@@ -10,7 +10,7 @@
   Kotlin prints `true`. DotKt seems to lower `String + Boolean` to CLR `Boolean.ToString()`. Minimal repro:
   `val b = Any() === Any(); println("x=" + b)` (expected `x=false`). `tests/koin-smoke` prints a probe line
   for the concatenation, template and `toString()` forms.
-- koin-compose `commonMain` compiles unchanged against `DotKtX.AndroidX.Compose.Runtime` 0.1.4 from the
+- koin-compose `commonMain` compiles unchanged against `DotKtX.AndroidX.Compose.Runtime` 0.1.6 from the
   DotKt feed. The Compose compiler plugin comes in through the package, so the project needs no plugin
   wiring. `KoinApplication { }`, `getKoin()` and `koinInject` with parameters and qualifiers work in a composition
   driven by `Recomposer` and `BroadcastFrameClock`.

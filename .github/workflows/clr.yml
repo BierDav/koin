@@ -53,30 +53,26 @@ jobs:
       - name: Compose smoke test
         run: dotnet run --project tests/koin-compose-smoke/koin-compose-smoke.ktproj -c Release
 
-      - name: Check for code DotKt miscompiles
-        run: python3 scripts/find-dotkt-bugs.py artifacts/obj
-
-      - name: Build koin-core-viewmodel and koin-compose-viewmodel (needs the lifecycle port)
-        id: viewmodel
-        continue-on-error: true
+      # Against the androidx.lifecycle port of BierDav/dotktx.compose, release ci-clr-compose-ui.
+      - name: Build koin-core-viewmodel and koin-compose-viewmodel
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          props=$(scripts/fetch-lifecycle.sh) || { echo "::warning::lifecycle packages not published in BierDav/dotktx.compose ci-clr-compose-ui yet; skipping viewmodel modules"; exit 1; }
-          echo "props=$props" >> "$GITHUB_OUTPUT"
+          props=$(scripts/fetch-lifecycle.sh)
+          echo "PROPS=$props" >> "$GITHUB_ENV"
           dotnet build src/ComposeViewModel/ComposeViewModel.ktproj -c Release $props
+
+      - name: View model smoke test
+        run: dotnet run --project tests/koin-viewmodel-smoke/koin-viewmodel-smoke.ktproj -c Release $PROPS
+
+      - name: Check for code DotKt miscompiles
+        run: python3 scripts/find-dotkt-bugs.py artifacts/obj
 
       - name: Pack
         run: |
           suffix=-p:VersionSuffix=bierdav.${{ github.run_number }}
-          for p in src/Core/Core.ktproj src/Compose/Compose.ktproj; do
-            dotnet pack "$p" -c Release $suffix || echo "::warning::pack failed for $p"
-          done
-          if [ '${{ steps.viewmodel.outcome }}' = success ]; then
-            for p in src/CoreViewModel/CoreViewModel.ktproj src/ComposeViewModel/ComposeViewModel.ktproj; do
-              dotnet pack "$p" -c Release ${{ steps.viewmodel.outputs.props }} $suffix || echo "::warning::pack failed for $p"
-            done
-          fi
+          for p in Core Compose; do dotnet pack "src/$p/$p.ktproj" -c Release $suffix; done
+          for p in CoreViewModel ComposeViewModel; do dotnet pack "src/$p/$p.ktproj" -c Release $PROPS $suffix; done
           ls -la artifacts/packages
 
       - uses: actions/upload-artifact@v4
@@ -111,6 +107,7 @@ jobs:
         include:
           - { test: koin-smoke, main: koinsmoke.MainKt }
           - { test: koin-compose-smoke, main: koincomposesmoke.MainKt }
+          - { test: koin-viewmodel-smoke, main: koinviewmodelsmoke.MainKt }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4

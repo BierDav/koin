@@ -8,6 +8,11 @@ following the pattern of `tmyt/dotktx.compose`: upstream `commonMain` sources ar
 |---|---|---|
 | `src/Core` | `projects/core/koin-core` | `DotKtX.Koin.Core` |
 | `src/Compose` | `projects/compose/koin-compose` | `DotKtX.Koin.Compose` |
+| `src/CoreViewModel` | `projects/core/koin-core-viewmodel` | `DotKtX.Koin.Core.ViewModel` |
+| `src/ComposeViewModel` | `projects/compose/koin-compose-viewmodel` | `DotKtX.Koin.Compose.ViewModel` |
+
+The view-model modules use the androidx.lifecycle port of BierDav/dotktx.compose (release `ci-clr-compose-ui`), which
+`scripts/fetch-lifecycle.sh` downloads.
 
 ## CLR actuals (koin-core)
 
@@ -24,8 +29,8 @@ No reflection is used; the stately dependency of the Native targets is replaced 
 
 ## Build
 
-CI: `.github/workflows/clr.yml` builds, runs `tests/koin-smoke` and publishes the packages
-(`-bierdav.<run>`) to the rolling prerelease `ci-clr-dotkt`.
+CI: `.github/workflows/clr.yml` builds, runs the three tests in `tests/` and publishes the packages (`-bierdav.<run>`)
+to the rolling prerelease `ci-clr-dotkt`. Then it runs the same tests as NativeAOT executables (`scripts/aot-smoke.sh`).
 Locally: `dotnet run --project tests/koin-smoke/koin-smoke.ktproj` (needs .NET 10 and Java 21).
 
 See `docs/clr-notes.md` for DotKt findings.

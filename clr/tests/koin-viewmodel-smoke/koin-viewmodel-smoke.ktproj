@@ -1,0 +1,15 @@
+<Project Sdk="DotKt.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>$(KoinKotcOptions)</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Core/Core.ktproj" />
+    <ProjectReference Include="../../src/Compose/Compose.ktproj" />
+    <ProjectReference Include="../../src/CoreViewModel/CoreViewModel.ktproj" />
+    <ProjectReference Include="../../src/ComposeViewModel/ComposeViewModel.ktproj" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="$(DotKtXComposeRuntimeVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Lifecycle.ViewModel" Version="$(DotKtXLifecycleVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Lifecycle.ViewModel.Compose" Version="$(DotKtXLifecycleVersion)" />
+  </ItemGroup>
+</Project>

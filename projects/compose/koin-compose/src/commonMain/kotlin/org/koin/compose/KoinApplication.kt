@@ -181,7 +181,7 @@ fun KoinApplication(
 @Composable
 fun KoinApplication(
     configuration: KoinConfiguration,
-    logLevel: Level = Level.INFO,
+    logLevel: Level,
     content: @Composable () -> Unit
 ) {
     val koin = rememberKoinMPApplication(configuration, logLevel)
@@ -191,6 +191,15 @@ fun KoinApplication(
         content = content
     )
 }
+
+// DotKt: an overload instead of a default value. A composable's enum parameter with a default is compared wrongly, so a
+// change of it is not seen (clr/docs/clr-notes.md).
+/** [KoinApplication] with the log level [Level.INFO]. */
+@Composable
+fun KoinApplication(
+    configuration: KoinConfiguration,
+    content: @Composable () -> Unit
+) = KoinApplication(configuration, Level.INFO, content)
 
 /**
  * Start a new Koin Application context, configure default context binding (android) & logger, setup Compose context
@@ -216,7 +225,7 @@ fun KoinApplication(
 @KoinExperimentalAPI
 fun KoinMultiplatformApplication(
     config: KoinConfiguration,
-    logLevel: Level = Level.INFO,
+    logLevel: Level,
     content: @Composable () -> Unit
 ) {
     val koin = rememberKoinMPApplication(config, logLevel)
@@ -226,6 +235,16 @@ fun KoinMultiplatformApplication(
         content = content
     )
 }
+
+// DotKt: an overload instead of a default value, as above.
+@Deprecated("Use KoinApplication(configuration: KoinConfiguration) instead", ReplaceWith("KoinApplication(configuration = config, content = content)"))
+@Suppress("DEPRECATION")
+@Composable
+@KoinExperimentalAPI
+fun KoinMultiplatformApplication(
+    config: KoinConfiguration,
+    content: @Composable () -> Unit
+) = KoinMultiplatformApplication(config, Level.INFO, content)
 
 /**
  * Handle Multiplatform Config & Logger level

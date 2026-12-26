@@ -1,0 +1,25 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXKoinComposeName)</AssemblyName>
+    <PackageId>$(DotKtXKoinComposeName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXKoinVersion)+koin-$(KoinVersion)</Version>
+    <Authors>Arnaud Giuliani and Koin contributors</Authors>
+    <Description>CLR port of Koin $(KoinVersion) koin-compose for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>$(KoinKotcOptions)</DotKtKotcOptions>
+    <_KoinSrc>$(KoinProjects)compose/koin-compose/src/</_KoinSrc>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="$(_KoinSrc)commonMain/kotlin/**/*.kt" />
+    <DotKtCommon Include="$(_KoinSrc)commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.ktproj" />
+    <!-- Brings the Compose compiler plugin (DotKtX.AndroidX.Compose.Compiler) transitively.
+         koin-compose's commonMain uses only the runtime, not foundation. -->
+    <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="$(DotKtXComposeRuntimeVersion)" />
+    <None Include="../../../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,148 @@
+name: clr
+
+on:
+  push:
+    branches: [clr/dotkt]
+    paths: ['clr/**', 'projects/core/koin-core/src/commonMain/**', 'projects/compose/**/src/commonMain/**', '.github/workflows/clr.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clr-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # Read by MSBuild; scripts/find-dotkt-bugs.py needs JSON.
+  DotKtBirFormat: json
+  # koin-compose and the view model packages need a Compose build made with the same DotKt SDK. 'false' leaves them out.
+  WITH_COMPOSE: 'true'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: clr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-clr-${{ hashFiles('clr/**/*.ktproj', 'clr/*.props', 'clr/global.json') }}
+          restore-keys: nuget-clr-
+
+      - name: Download the patched DotKt SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/fetch-dotkt.sh
+      - name: Build koin-core
+        run: dotnet build src/Core/Core.ktproj -c Release
+
+      - name: Core smoke test
+        run: dotnet run --project tests/koin-smoke/koin-smoke.ktproj -c Release
+
+      # Compose and androidx.lifecycle come from BierDav/dotktx.compose, release ci-clr-compose-ui-94.
+      - name: Download Compose
+        if: env.WITH_COMPOSE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          props=$(scripts/fetch-lifecycle.sh)
+          echo "$props"
+          echo "PROPS=$props" >> "$GITHUB_ENV"
+
+      - name: Build koin-compose
+        if: env.WITH_COMPOSE == 'true'
+        run: dotnet build src/Compose/Compose.ktproj -c Release $PROPS
+
+      - name: Compose smoke test
+        if: env.WITH_COMPOSE == 'true'
+        run: dotnet run --project tests/koin-compose-smoke/koin-compose-smoke.ktproj -c Release $PROPS
+
+      - name: Build koin-core-viewmodel and koin-compose-viewmodel
+        if: env.WITH_COMPOSE == 'true'
+        run: dotnet build src/ComposeViewModel/ComposeViewModel.ktproj -c Release $PROPS
+
+      - name: View model smoke test
+        if: env.WITH_COMPOSE == 'true'
+        run: dotnet run --project tests/koin-viewmodel-smoke/koin-viewmodel-smoke.ktproj -c Release $PROPS
+
+      # The smoke test whose folder has every package that was built
+      - run: echo "SMOKE=$([ "$WITH_COMPOSE" = true ] && echo koin-viewmodel-smoke || echo koin-smoke)" >> "$GITHUB_ENV"
+      - name: Verify the compiled code
+        run: python3 scripts/check-il.py artifacts/bin/$SMOKE/Release/net10.0/DotKtX.Koin*.dll
+      - name: Load every type and run every static initializer
+        run: timeout 180 dotnet run --file scripts/load-types.cs -- artifacts/bin/$SMOKE/Release/net10.0/DotKtX.Koin*.dll
+
+      - name: Check for code DotKt miscompiles
+        run: python3 scripts/find-dotkt-bugs.py artifacts/obj
+
+      - name: Pack
+        run: |
+          suffix=-p:VersionSuffix=bierdav.${{ github.run_number }}
+          dotnet pack src/Core/Core.ktproj -c Release $suffix
+          [ "$WITH_COMPOSE" = false ] || for p in Compose CoreViewModel ComposeViewModel; do dotnet pack "src/$p/$p.ktproj" -c Release $PROPS $suffix; done
+          ls -la artifacts/packages
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoke
+          path: clr/artifacts/bin/koin*smoke/Release/net10.0
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: clr/artifacts/packages/*.nupkg
+
+      - name: Publish to rolling release ci-clr-dotkt
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=ci-clr-dotkt
+          gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$tag" -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
+              --title "CLR (DotKt) packages, branch clr/dotkt" --notes "Rolling prerelease of DotKtX.Koin.* NuGet packages built by .github/workflows/clr.yml."
+          gh release upload "$tag" -R "$GITHUB_REPOSITORY" --clobber artifacts/packages/*.nupkg
+
+  # The same smoke tests as NativeAOT executables, which is what the TV will run.
+  aot:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { test: koin-smoke, main: koinsmoke.MainKt }
+          - { test: koin-compose-smoke, main: koincomposesmoke.MainKt }
+          - { test: koin-viewmodel-smoke, main: koinviewmodelsmoke.MainKt }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: BierDav/dotktx.compose.tizen
+          ref: 9c15b8bb5004f76f75e7184e3796375952db73f0 # clr/aot
+          path: aot-tools
+          sparse-checkout: samples/kotlin-hello/AotRoots
+      - uses: actions/download-artifact@v4
+        with: { name: smoke, path: smoke }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - if: env.WITH_COMPOSE == 'true' || matrix.test == 'koin-smoke'
+        run: clr/scripts/aot-smoke.sh smoke/${{ matrix.test }}/Release/net10.0 ${{ matrix.main }} aot-tools/samples/kotlin-hello/AotRoots/AotRoots.csproj
